@@ -1,0 +1,36 @@
+---
+import { site } from '../data/site';
+interface Props {
+  text?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+}
+const {
+  text = 'Amethyst Ecos is the first product from AMETHYST. Explore the studio, follow the release, or start a conversation.',
+  primaryLabel = 'Explore Amethyst Ecos',
+  primaryHref = '/products/amethyst-ecos',
+  secondaryLabel = 'Talk to the studio',
+  secondaryHref = '/contact',
+} = Astro.props;
+---
+
+<section data-theme="royal" class="themed noise relative overflow-hidden">
+  <div class="aura -left-20 top-1/2 h-[520px] w-[520px] -translate-y-1/2" style="--aura-color: rgb(155 107 255 / 0.4)" aria-hidden="true"></div>
+  <div class="aura right-0 top-0 h-[380px] w-[380px]" style="--aura-color: rgb(245 184 77 / 0.18)" aria-hidden="true"></div>
+  <div class="wrap relative z-10 py-24 text-center md:py-32">
+    <div class="mx-auto max-w-4xl" data-reveal>
+      <p class="eyebrow !text-lavender-soft/75">The next step</p>
+      <h2 class="display mt-5 text-balance text-[clamp(2.4rem,6vw,5.2rem)]">
+        Cause with us you <span class="text-gradient-warm">live the future.</span>
+      </h2>
+      <p class="t-lead mx-auto mt-6 max-w-xl text-lavender-soft/80">{text}</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href={primaryHref} class="btn btn-ink">{primaryLabel} <span aria-hidden="true">→</span></a>
+        <a href={secondaryHref} class="btn btn-ghost !border-ivory/30 !text-ivory hover:!border-amber hover:!bg-amber/10">{secondaryLabel}</a>
+      </div>
+      <p class="mt-8 text-xs uppercase tracking-[0.2em] text-lavender-soft/50">{site.name} — {site.shortDescription}</p>
+    </div>
+  </div>
+</section>

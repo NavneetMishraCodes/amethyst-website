@@ -1,0 +1,52 @@
+---
+import type { Product } from '../data/products';
+import Logo from './Logo.astro';
+
+interface Props {
+  product: Product;
+  index?: number;
+}
+const { product, index = 0 } = Astro.props;
+const href = `/products/${product.slug}`;
+---
+
+<article
+  class="panel panel-hover group relative overflow-hidden p-7 md:p-9"
+  data-reveal
+  style={`--reveal-delay: ${index * 90}ms; --accent: ${product.accent}`}
+>
+  <div class="aura -right-24 -top-24 h-72 w-72 transition-opacity duration-500 group-hover:opacity-100" style={`--aura-color: rgb(124 58 237 / 0.3)`} aria-hidden="true"></div>
+  <div class="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl">
+      <div class="flex flex-wrap items-center gap-3">
+        <Logo variant="ecos" tone="light" label="Amethyst Ecos" class="!text-2xl" />
+        <span class="pill"><span class="pill-dot" aria-hidden="true" />{product.statusLabel}</span>
+      </div>
+      <h2 class="display mt-6 text-3xl text-balance md:text-5xl">{product.headline}</h2>
+      <p class="t-lead muted mt-4">{product.summary}</p>
+      <ul class="mt-6 flex flex-wrap gap-2">
+        {product.features.map((f) => (
+          <li class="rounded-full border hairline px-3.5 py-1.5 text-xs text-[color:var(--fg-muted)]">{f.title}</li>
+        ))}
+      </ul>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={href} class="btn btn-primary">Explore {product.name} <span aria-hidden="true">→</span></a>
+        <a href="/downloads" class="btn btn-ghost">Release status</a>
+      </div>
+    </div>
+
+    <!-- Product visual placeholder: replace with real captions when available -->
+    <div class="w-full max-w-xs shrink-0 self-stretch lg:self-center" aria-hidden="true">
+      <div class="media-placeholder relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl border hairline">
+        <div class="animate-float relative flex flex-col items-center gap-3 text-center">
+          <Logo variant="symbol" label="" />
+          <p class="px-6 text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--fg-muted)]">Product visual placeholder</p>
+        </div>
+        <span class="absolute inset-x-4 top-4 flex items-center justify-between text-[0.58rem] uppercase tracking-[0.16em] text-[color:var(--fg-muted)]">
+          <span>{product.slug}</span><span>{product.platforms.join(' · ')}</span>
+        </span>
+        <span class="absolute inset-x-4 bottom-4 h-8 rounded-full border hairline bg-[color:var(--bg)]/50"></span>
+      </div>
+    </div>
+  </div>
+</article>

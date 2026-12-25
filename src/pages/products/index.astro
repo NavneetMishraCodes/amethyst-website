@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { products } from '../../data/products';
+---
+
+<BaseLayout
+  title="Products"
+  description="Products from AMETHYST. Amethyst Ecos is the first product: a local-first experience for messaging and file sharing across your devices."
+>
+  <PageHero
+    eyebrow="Products"
+    title="Products from the <span class='text-gradient'>studio.</span>"
+    lead="Every Amethyst product has a clear purpose and its own identity within the family. Amethyst Ecos is the first."
+  />
+
+  <section data-theme="light" class="themed relative overflow-hidden">
+    <div class="wrap relative z-10 py-20 md:py-28">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <SectionHeading eyebrow="Current lineup" title="One product today. Room for more." />
+        <span class="pill shrink-0" data-reveal><span class="pill-dot" aria-hidden="true" />{products.length} product{products.length === 1 ? '' : 's'} listed</span>
+      </div>
+
+      <div class="mt-12 grid gap-6">
+        {products.map((product, i) => <ProductCard product={product} index={i} />)}
+      </div>
+
+      <div class="mt-10 rounded-3xl border hairline border-dashed p-7 md:p-9" data-reveal>
+        <h3 class="font-display text-2xl tracking-tight">Future products</h3>
+        <p class="muted mt-2 max-w-2xl leading-relaxed">
+          New products will be added here as the studio announces them. We do not list products that do not exist yet. Each future product is a new entry in <code class="rounded bg-[color:var(--fg)]/5 px-1.5 py-0.5 text-[0.85em]">src/data/products.ts</code> and reuses the same product components.
+        </p>
+        <a href="/contact" class="btn btn-ghost mt-6">Suggest a collaboration <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand primaryLabel="Download hub" primaryHref="/downloads" secondaryLabel="Read the docs" secondaryHref="/docs" />
+</BaseLayout>

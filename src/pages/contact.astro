@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm';
+import { contactTopics, contactEmails, contactNote } from '../data/contact';
+
+const envEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
+const emails: Record<string, string> = { ...contactEmails, ...(envEmail ? { general: envEmail } : {}) };
+const topics = contactTopics.map((t) => ({ id: t.id, label: t.label, description: t.description }));
+const hasAddress = Object.keys(emails).length > 0;
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contact AMETHYST about general inquiries, business, collaboration or Amethyst Ecos support."
+>
+  <PageHero
+    eyebrow="Contact"
+    title="Start a <span class='text-gradient'>conversation.</span>"
+    lead="General inquiries, business, collaboration or support. Choose a topic and write to the studio. Official inboxes are not published yet, so the form prepares your message instead of pretending to send it."
+  />
+
+  <section data-theme="light" class="themed">
+    <div class="wrap py-20 md:py-28">
+      <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+        <div>
+          <h2 class="display t-h2" data-reveal>Write to the studio.</h2>
+          <p class="t-lead muted mt-4 max-w-xl" data-reveal style="--reveal-delay: 60ms">
+            Pick the topic that fits best. Your message is checked and composed in your browser, and nothing is stored on this website.
+          </p>
+          <div class="mt-9" data-reveal style="--reveal-delay: 120ms">
+            <ContactForm client:visible topics={topics} emails={emails} note={contactNote} />
+          </div>
+        </div>
+
+        <aside class="flex flex-col gap-5">
+          <div class="panel p-6 md:p-7" data-reveal style="--reveal-delay: 100ms">
+            <p class="eyebrow">How it works today</p>
+            <ul class="mt-4 space-y-3 text-[0.95rem] leading-relaxed text-[color:var(--fg-muted)]">
+              <li class="flex gap-3"><span class="mt-0.5 text-[color:var(--accent)]" aria-hidden="true">◆</span>No contact backend is connected yet.</li>
+              <li class="flex gap-3"><span class="mt-0.5 text-[color:var(--accent)]" aria-hidden="true">◆</span>The form prepares your message and tells you clearly that it was not sent.</li>
+              <li class="flex gap-3"><span class="mt-0.5 text-[color:var(--accent)]" aria-hidden="true">◆</span>When official inboxes are supplied, a direct send option will be enabled.</li>
+            </ul>
+          </div>
+
+          <div class="panel p-6 md:p-7" data-reveal style="--reveal-delay: 160ms">
+            <p class="eyebrow">Official addresses</p>
+            {hasAddress ? (
+              <ul class="mt-4 space-y-2 text-[0.95rem]">
+                {Object.entries(emails).map(([topic, address]) => (
+                  <li class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="capitalize text-[color:var(--fg-muted)]">{contactTopics.find((t) => t.id === topic)?.label ?? topic}</span>
+                    <a href={`mailto:${address}`} class="font-medium text-[color:var(--accent)] underline underline-offset-4">{address}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <>
+                <p class="mt-3 text-[0.95rem] leading-relaxed text-[color:var(--fg-muted)]">
+                  No official email address is published yet. You can set one in <code class="rounded bg-[color:var(--fg)]/5 px-1.5 py-0.5 text-[0.85em]">.env</code> or in <code class="rounded bg-[color:var(--fg)]/5 px-1.5 py-0.5 text-[0.85em]">src/data/contact.ts</code>.
+                </p>
+                <p class="mt-3 text-xs text-[color:var(--fg-muted)]">We do not invent addresses or social accounts.</p>
+              </>
+            )}
+          </div>
+
+          <div class="panel p-6 md:p-7" data-reveal style="--reveal-delay: 220ms">
+            <p class="eyebrow">Looking for support?</p>
+            <p class="mt-3 text-[0.95rem] leading-relaxed text-[color:var(--fg-muted)]">
+              Most answers are in the documentation. Check the guides before you write.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <a href="/docs/faqs" class="btn btn-ghost !min-h-[38px] !px-4 !text-sm">FAQs</a>
+              <a href="/docs/troubleshooting" class="btn btn-ghost !min-h-[38px] !px-4 !text-sm">Troubleshooting</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

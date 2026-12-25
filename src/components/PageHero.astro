@@ -1,0 +1,33 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  /** 'dark' | 'royal' | 'light' */
+  theme?: 'dark' | 'royal' | 'light';
+  align?: 'left' | 'center';
+  compact?: boolean;
+}
+const { eyebrow, title, lead, theme = 'dark', align = 'left', compact = false } = Astro.props;
+---
+
+<section data-theme={theme} class="themed noise relative overflow-hidden">
+  <div class="aura -left-32 top-10 h-[460px] w-[460px]" style="--aura-color: rgb(124 58 237 / 0.32)" aria-hidden="true"></div>
+  <div class="aura -right-24 bottom-0 h-[420px] w-[420px]" style="--aura-color: rgb(34 211 238 / 0.14)" aria-hidden="true"></div>
+  {theme !== 'light' && <div class="grid-lines" aria-hidden="true"></div>}
+  <div class:list={['wrap relative z-10', compact ? 'pb-14 pt-32 md:pb-20 md:pt-40' : 'pb-20 pt-36 md:pb-28 md:pt-44']}>
+    <div class:list={[align === 'center' && 'mx-auto max-w-4xl text-center']}>
+      <p class="eyebrow flex items-center gap-3" data-reveal>
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden="true"></span>
+        {eyebrow}
+      </p>
+      <h1 class="display t-h2 mt-5 max-w-5xl text-balance" set:html={title} data-reveal style="--reveal-delay: 80ms" />
+      {lead && (
+        <p class="t-lead muted mt-6 max-w-2xl" data-reveal style="--reveal-delay: 160ms">
+          {lead}
+        </p>
+      )}
+      <slot />
+    </div>
+  </div>
+</section>

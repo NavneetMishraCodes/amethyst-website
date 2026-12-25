@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { sortedDocs } from '../../data/docs';
+const list = sortedDocs();
+---
+
+<BaseLayout
+  title="Documentation"
+  description="Documentation and support for Amethyst Ecos: getting started, installation, device setup, local network, messaging, file sharing, FAQs and troubleshooting."
+>
+  <PageHero
+    eyebrow="Docs & support"
+    title="Everything you need, <span class='text-gradient'>clearly written.</span>"
+    lead="Guides for Amethyst Ecos, from the first install to troubleshooting. Unverified steps are marked as placeholders so you always know what is confirmed."
+  />
+
+  <section data-theme="light" class="themed">
+    <div class="wrap py-20 md:py-28">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="eyebrow" data-reveal>Browse the guides</p>
+          <h2 class="display t-h2 mt-4" data-reveal style="--reveal-delay: 60ms">{list.length} guides, one place.</h2>
+        </div>
+        <span class="pill shrink-0" data-reveal><span class="pill-dot" aria-hidden="true"></span>Updates with each release</span>
+      </div>
+
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2">
+        {list.map((d, i) => (
+          <li data-reveal style={`--reveal-delay: ${(i % 2) * 70}ms`}>
+            <a href={`/docs/${d.slug}`} class="panel panel-hover group flex h-full items-start gap-5 p-6 md:p-7">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border hairline font-display text-sm font-medium text-[color:var(--accent)]">{String(d.order).padStart(2, '0')}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-display text-xl tracking-tight md:text-2xl">{d.title}</span>
+                <span class="muted mt-1.5 block text-[0.95rem] leading-relaxed">{d.summary}</span>
+                <span class="mt-4 inline-flex items-center gap-2 font-display text-sm font-medium text-[color:var(--accent)]">Read guide <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-10 rounded-3xl border border-dashed hairline p-7 md:p-9" data-reveal>
+        <h3 class="font-display text-2xl tracking-tight">A note on accuracy</h3>
+        <p class="muted mt-2 max-w-3xl leading-relaxed">
+          Amethyst Ecos is still in development. Some guides describe the planned flow and are marked as placeholders. We do not publish instructions as confirmed until we have tested them. Documentation content lives in <code class="rounded bg-[color:var(--fg)]/5 px-1.5 py-0.5 text-[0.85em]">src/data/docs.ts</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    text="Cannot find an answer? Read the FAQs or send the studio a support message."
+    primaryLabel="Read the FAQs"
+    primaryHref="/docs/faqs"
+    secondaryLabel="Contact support"
+    secondaryHref="/contact"
+  />
+</BaseLayout>

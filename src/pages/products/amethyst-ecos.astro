@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Logo from '../../components/Logo.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import EcosDemo from '../../components/EcosDemo';
+import { getEcos } from '../../data/products';
+import { releases, getAvailableAssets } from '../../data/releases';
+
+const ecos = getEcos();
+const hasRelease = getAvailableAssets(releases).length > 0;
+
+const iconPaths: Record<string, string> = {
+  wifi: 'M3 9a15 15 0 0 1 18 0M6.5 12.5a10 10 0 0 1 11 0M10 16a5 5 0 0 1 4 0',
+  devices: 'M2 5h13v10H2zM6 19h5M17 9h5v11h-5z',
+  message: 'M4 5h16v11H9l-5 4z',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+};
+---
+
+<BaseLayout
+  title="Amethyst Ecos"
+  description="Amethyst Ecos is the first product from AMETHYST: a local-first, multi-device experience for messaging and file sharing on Android, Windows and Linux."
+>
+  <!-- Product hero -->
+  <section data-theme="dark" class="themed noise relative overflow-hidden pt-[72px]">
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="aura -left-32 top-10 h-[560px] w-[560px]" style="--aura-color: rgb(76 29 149 / 0.55)" aria-hidden="true"></div>
+    <div class="aura right-0 top-1/3 h-[480px] w-[480px]" style="--aura-color: rgb(34 211 238 / 0.14)" aria-hidden="true"></div>
+    <div class="wrap relative z-10 pb-20 pt-16 md:pb-28 md:pt-24">
+      <div class="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
+          <p class="eyebrow flex items-center gap-3" data-reveal><span class="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden="true"></span>First product from AMETHYST</p>
+          <div class="mt-6" data-reveal style="--reveal-delay: 70ms">
+            <Logo variant="ecos" tone="light" label="Amethyst Ecos" class="!gap-3 [&>svg]:!h-14 [&>svg]:!w-14 [&>span]:!text-4xl md:[&>span]:!text-5xl" />
+          </div>
+          <h1 class="display mt-7 text-balance text-[clamp(2.4rem,5.6vw,4.8rem)]" data-reveal style="--reveal-delay: 140ms">
+            Your devices, connected <span class="text-gradient">on your terms.</span>
+          </h1>
+          <p class="t-lead mt-6 max-w-xl text-ivory/70" data-reveal style="--reveal-delay: 200ms">
+            {ecos.summary}
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3" data-reveal style="--reveal-delay: 260ms">
+            <a href="/downloads" class="btn btn-primary">Check release status <span aria-hidden="true">→</span></a>
+            <a href="/docs/getting-started" class="btn btn-ghost !border-ivory/25 !text-ivory hover:!border-lavender">Read the docs</a>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-2" data-reveal style="--reveal-delay: 320ms">
+            <span class="pill"><span class="pill-dot" aria-hidden="true"></span>{ecos.statusLabel}</span>
+            {ecos.platforms.map((p) => (
+              <span class="pill !border-ivory/15">{p}</span>
+            ))}
+          </div>
+        </div>
+
+        <!-- Product visual: intentional placeholder, not a fake screenshot -->
+        <div data-reveal style="--reveal-delay: 180ms">
+          <div class="media-placeholder relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-lavender/20 shadow-2xl shadow-violet/20">
+            <div class="absolute inset-x-4 top-4 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.18em] text-ivory/50">
+              <span>Amethyst Ecos</span>
+              <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden="true"></span>Preview</span>
+            </div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
+              <div class="animate-float"><Logo variant="symbol" label="" class="[&>svg]:!h-20 [&>svg]:!w-20" /></div>
+              <p class="font-display text-lg tracking-tight text-ivory">Product visual placeholder</p>
+              <p class="text-xs leading-relaxed text-ivory/55">Real application screenshots and recordings will be placed here when the founders supply them.</p>
+            </div>
+            <div class="absolute inset-x-6 bottom-6 space-y-2" aria-hidden="true">
+              <div class="h-2 w-2/3 rounded-full bg-lavender/20"></div>
+              <div class="h-2 w-1/2 rounded-full bg-lavender/15"></div>
+              <div class="ml-auto h-2 w-1/3 rounded-full bg-cyan/25"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Honest scope note -->
+  <div data-theme="ivory-warm" class="themed border-b hairline">
+    <div class="wrap flex items-start gap-3 py-4 text-sm text-[color:var(--fg-muted)]">
+      <span class="mt-0.5 shrink-0 text-[color:var(--accent)]" aria-hidden="true">◆</span>
+      <p>
+        <strong class="font-medium text-[color:var(--fg)]">Scope note:</strong> Amethyst Ecos is in development. Features on this page describe the planned product and are not yet verified against a public release. Verified details will replace this note.
+      </p>
+    </div>
+  </div>
+
+  <!-- Introduction -->
+  <section data-theme="light" class="themed">
+    <div class="wrap py-24 md:py-32">
+      <div class="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+        <SectionHeading eyebrow="Introduction" title="A calmer way to connect your own devices." />
+        <div class="space-y-5 text-[1.05rem] leading-relaxed text-[color:var(--fg-muted)]">
+          {ecos.description.map((p, i) => (
+            <p data-reveal style={`--reveal-delay: ${i * 80}ms`}>{p}</p>
+          ))}
+          <dl class="grid gap-4 border-t hairline pt-6 sm:grid-cols-3" data-reveal>
+            <div>
+              <dt class="eyebrow !tracking-[0.14em]">Product</dt>
+              <dd class="mt-1.5 font-display text-lg">Amethyst Ecos</dd>
+            </div>
+            <div>
+              <dt class="eyebrow !tracking-[0.14em]">Platforms</dt>
+              <dd class="mt-1.5 font-display text-lg">Android, Windows, Linux</dd>
+            </div>
+            <div>
+              <dt class="eyebrow !tracking-[0.14em]">Status</dt>
+              <dd class="mt-1.5 font-display text-lg">{ecos.statusLabel}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section data-theme="dark" class="themed noise relative overflow-hidden">
+    <div class="aura right-0 top-0 h-[480px] w-[480px]" style="--aura-color: rgb(124 58 237 / 0.3)" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <SectionHeading eyebrow="What it does" title="Four ideas at the core." lead="The planned feature scope for the first release. Each item links to guidance that will grow as the product is verified." />
+      <div class="mt-14 grid gap-4 md:grid-cols-2">
+        {ecos.features.map((f, i) => (
+          <article class="panel panel-hover group relative overflow-hidden p-7 md:p-8" data-reveal style={`--reveal-delay: ${(i % 2) * 90}ms`}>
+            <div class="flex items-start justify-between gap-4">
+              <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-lavender/20 bg-violet/15 text-lavender transition-colors group-hover:border-cyan/50 group-hover:text-cyan">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={iconPaths[f.icon]} />
+                </svg>
+              </span>
+              <span class="font-display text-xs font-medium uppercase tracking-[0.2em] text-ivory/35">0{i + 1}</span>
+            </div>
+            <h3 class="display mt-6 text-2xl md:text-3xl">{f.title}</h3>
+            <p class="mt-2 font-medium text-lavender">{f.summary}</p>
+            <p class="muted mt-3 leading-relaxed">{f.details}</p>
+          </article>
+        ))}
+      </div>
+      <p class="mt-6 text-xs text-ivory/40" data-reveal>Planned scope, not yet verified against a public build. No performance claims are made.</p>
+    </div>
+  </section>
+
+  <!-- Local-first device diagram -->
+  <section data-theme="royal" class="themed noise relative overflow-hidden">
+    <div class="aura left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2" style="--aura-color: rgb(155 107 255 / 0.32)" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <div class="grid items-center gap-14 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow !text-lavender-soft/70" data-reveal>Local-first by design</p>
+          <h2 class="display t-h2 mt-5 text-balance" data-reveal style="--reveal-delay: 70ms">Your network is the <span class="text-gradient-warm">connection.</span></h2>
+          <p class="t-lead mt-6 max-w-xl text-lavender-soft/80" data-reveal style="--reveal-delay: 140ms">
+            Amethyst Ecos is designed around your local network. Your devices find each other, then exchange messages and files directly, without a remote account in the middle.
+          </p>
+          <ul class="mt-8 space-y-3 text-lavender-soft/80" data-reveal style="--reveal-delay: 200ms">
+            {['No central server required for device-to-device exchange (planned).', 'Android, Windows and Linux in one experience.', 'Your network settings and firewall rules matter. See the local network guide.'].map((t) => (
+              <li class="flex gap-3"><span class="mt-0.5 text-amber" aria-hidden="true">✦</span><span>{t}</span></li>
+            ))}
+          </ul>
+          <a href="/docs/local-network" class="btn btn-ghost mt-8 !border-ivory/30 !text-ivory hover:!border-amber" data-reveal>Local network guide <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-md" data-reveal style="--reveal-delay: 120ms" aria-hidden="true">
+          <div class="relative flex aspect-square items-center justify-center">
+            <div class="absolute inset-[12%] rounded-full border border-dashed border-ivory/20"></div>
+            <div class="absolute inset-[26%] rounded-full border border-ivory/10"></div>
+            <div class="animate-spin-slow absolute inset-[12%] rounded-full">
+              <span class="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan"></span>
+            </div>
+            <!-- Central device -->
+            <div class="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-3xl border border-ivory/25 bg-ink/60 text-center">
+              <Logo variant="symbol" label="" />
+              <span class="mt-1 text-[0.58rem] uppercase tracking-[0.16em] text-lavender-soft/70">Your devices</span>
+            </div>
+            <!-- Three platform chips -->
+            <div class="absolute left-1/2 top-[2%] -translate-x-1/2 rounded-full border border-ivory/20 bg-ink/50 px-4 py-1.5 font-display text-xs">Android</div>
+            <div class="absolute bottom-[6%] left-[2%] rounded-full border border-ivory/20 bg-ink/50 px-4 py-1.5 font-display text-xs">Windows</div>
+            <div class="absolute bottom-[6%] right-[2%] rounded-full border border-ivory/20 bg-ink/50 px-4 py-1.5 font-display text-xs">Linux</div>
+            <div class="absolute left-[10%] top-[30%] h-2 w-2 rounded-full bg-amber"></div>
+            <div class="absolute right-[14%] top-[42%] h-1.5 w-1.5 rounded-full bg-cyan"></div>
+          </div>
+          <p class="mt-2 text-center text-xs text-lavender-soft/50">Concept diagram. Not a product screenshot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive demo -->
+  <section data-theme="light" class="themed relative overflow-hidden">
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <SectionHeading
+        eyebrow="Interactive preview"
+        title="See how it could feel."
+        lead="A browser simulation of the core ideas: send a message, share a file and watch it appear on a second device. Everything happens in your browser."
+      />
+      <div class="mt-12">
+        <EcosDemo client:visible />
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section data-theme="dark" class="themed relative overflow-hidden">
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <SectionHeading
+        eyebrow="Product screenshots"
+        title="Real captures, coming soon."
+        lead="We will not show invented screenshots. Real images of the application will appear in these frames once the founders supply them."
+      />
+      <div class="mt-12 grid gap-5 md:grid-cols-3">
+        {ecos.screenshots.map((shot, i) => (
+          <figure class="panel overflow-hidden" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+            <div class="media-placeholder relative flex aspect-[9/16] items-center justify-center md:aspect-[3/4]">
+              {shot.src ? (
+                <img src={shot.src} alt={shot.caption} width="720" height="960" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              ) : (
+                <div class="flex flex-col items-center gap-3 px-8 text-center">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="34" height="26" rx="5" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" />
+                    <circle cx="14" cy="16" r="2.5" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" />
+                    <path d="M5 28l9-8 7 6 5-4 9 7" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <p class="font-display text-base tracking-tight">Screenshot placeholder</p>
+                  <p class="text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--fg-muted)]">Media to be supplied</p>
+                </div>
+              )}
+            </div>
+            <figcaption class="p-5">
+              <p class="font-display text-base tracking-tight">{shot.title}</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[color:var(--fg-muted)]">{shot.caption}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Platforms -->
+  <section data-theme="ivory-warm" class="themed relative overflow-hidden">
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <SectionHeading eyebrow="Platforms" title="At home on every screen you own." lead="Amethyst Ecos is planned for three platforms. Each has its own setup guide." />
+      <div class="mt-12 grid gap-4 md:grid-cols-3">
+        {[
+          { name: 'Android', slug: 'android', note: 'Your mobile companion. Messaging and file sharing on the go, on the same local network.' },
+          { name: 'Windows', slug: 'windows', note: 'The desktop experience for Windows. Connect with your phone and other devices.' },
+          { name: 'Linux', slug: 'linux', note: 'The same experience on Linux, built for people who value open tools and local control.' },
+        ].map((p, i) => (
+          <article class="panel panel-hover flex flex-col p-7" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+            <span class="eyebrow">Platform</span>
+            <h3 class="display mt-3 text-3xl">{p.name}</h3>
+            <p class="muted mt-3 flex-1 leading-relaxed">{p.note}</p>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <a href="/downloads" class="btn btn-ink !min-h-[38px] !px-4 !text-sm">Download status</a>
+              <a href="/docs/installation" class="btn btn-ghost !min-h-[38px] !px-4 !text-sm">Install guide</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="mt-10 flex flex-wrap items-center gap-4" data-reveal>
+        <a href="/downloads" class="btn btn-primary">Go to downloads <span aria-hidden="true">→</span></a>
+        {!hasRelease && <span class="text-sm text-[color:var(--fg-muted)]">No official release is available yet. The download page shows live release status.</span>}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    text="Amethyst Ecos is the first step. Follow the release, or read the documentation while it is being prepared."
+    primaryLabel="Release status"
+    primaryHref="/downloads"
+    secondaryLabel="Documentation"
+    secondaryHref="/docs"
+  />
+</BaseLayout>

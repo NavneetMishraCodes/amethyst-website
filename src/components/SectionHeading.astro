@@ -1,0 +1,25 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+const { eyebrow, title, lead, align = 'left', class: className = '' } = Astro.props;
+---
+
+<div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', className]}>
+  {eyebrow && (
+    <p class:list={['eyebrow flex items-center gap-3', align === 'center' && 'justify-center']} data-reveal>
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden="true"></span>
+      {eyebrow}
+    </p>
+  )}
+  <h2 class="display t-h2 mt-4 text-balance" set:html={title} data-reveal style="--reveal-delay: 60ms" />
+  {lead && (
+    <p class="t-lead muted mt-5 max-w-2xl" class:list={[align === 'center' && 'mx-auto']} data-reveal style="--reveal-delay: 120ms">
+      {lead}
+    </p>
+  )}
+</div>

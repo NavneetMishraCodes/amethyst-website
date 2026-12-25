@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<BaseLayout title="Page not found" description="The page you are looking for does not exist on the AMETHYST website." noindex>
+  <section data-theme="dark" class="themed noise relative flex min-h-[100svh] items-center overflow-hidden pt-[72px]">
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="aura left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2" style="--aura-color: rgb(124 58 237 / 0.36)" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-20 text-center">
+      <p class="display text-[clamp(6rem,24vw,16rem)] leading-none text-gradient" aria-hidden="true">404</p>
+      <h1 class="display -mt-2 text-balance text-[clamp(1.9rem,4.4vw,3.4rem)]">This page has not been built yet.</h1>
+      <p class="t-lead mx-auto mt-5 max-w-xl text-ivory/65">
+        The address may have changed, or the page does not exist. Let us guide you back to familiar ground.
+      </p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn btn-primary">Back to home <span aria-hidden="true">→</span></a>
+        <a href="/products" class="btn btn-ghost !border-ivory/25 !text-ivory hover:!border-lavender">View products</a>
+        <a href="/docs" class="btn btn-ghost !border-ivory/25 !text-ivory hover:!border-lavender">Read docs</a>
+      </div>
+      <div class="mt-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-ivory/45">
+        <span class="inline-flex items-center gap-2"><Logo variant="symbol" label="" class="[&>svg]:!h-5 [&>svg]:!w-5" /> AMETHYST</span>
+        <a href="/about" class="transition-colors hover:text-ivory">About</a>
+        <a href="/technology" class="transition-colors hover:text-ivory">Technology</a>
+        <a href="/downloads" class="transition-colors hover:text-ivory">Downloads</a>
+        <a href="/contact" class="transition-colors hover:text-ivory">Contact</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

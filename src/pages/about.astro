@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import FounderCard from '../components/FounderCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { founders } from '../data/founders';
+
+const values = [
+  { title: 'Innovation', text: 'We explore new ideas and turn them into working software.', accent: '#7c3aed' },
+  { title: 'Trust', text: 'We say what is true, show what exists and keep our promises visible.', accent: '#22d3ee' },
+  { title: 'Creativity', text: 'Design and technology are one craft for us, never separate steps.', accent: '#f5b84d' },
+  { title: 'Sophistication', text: 'We prefer calm, precise detail over noise and decoration.', accent: '#9b6bff' },
+  { title: 'Curiosity', text: 'We ask questions early, test often and stay open to better answers.', accent: '#f472b6' },
+  { title: 'Ambition', text: 'We aim to build products that matter far beyond launch day.', accent: '#a5f3fc' },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="About AMETHYST: our story, philosophy, vision, core values and the two founders behind the studio."
+>
+  <PageHero
+    eyebrow="About AMETHYST"
+    title="We build for the future you will <span class='text-gradient'>live in.</span>"
+    lead="AMETHYST is a technology and innovation studio. We design software, digital products and technology-led experiences. This is who we are, why we exist and how we work."
+  >
+    <div class="mt-9 flex flex-wrap gap-3" data-reveal style="--reveal-delay: 220ms">
+      <a href="#story" class="btn btn-primary">Read our story <span aria-hidden="true">↓</span></a>
+      <a href="#founders" class="btn btn-ghost !border-ivory/25 !text-ivory">Meet the founders</a>
+    </div>
+  </PageHero>
+
+  <!-- Brand story -->
+  <section id="story" data-theme="light" class="themed scroll-mt-20">
+    <div class="wrap py-24 md:py-32">
+      <div class="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+        <SectionHeading eyebrow="Our story" title="Started by two collaborators." />
+        <div class="space-y-5 text-[1.05rem] leading-relaxed text-[color:var(--fg-muted)]">
+          <p data-reveal>
+            AMETHYST began with a shared conviction: technology should feel designed for people. We are two collaborators who enjoy building things that are useful, beautiful and a little ahead of their time.
+          </p>
+          <p data-reveal style="--reveal-delay: 80ms">
+            As a studio, we work across software engineering, product design and experience design. We do not separate the technical from the creative. The same curiosity that shapes our code shapes the way our products look, move and speak.
+          </p>
+          <p data-reveal style="--reveal-delay: 160ms">
+            Amethyst is the studio brand. <strong class="font-medium text-[color:var(--fg)]">Amethyst Ecos</strong> is our first product, and it carries its own identity within the family. Future products will follow the same model: each with a clear purpose and a recognisable face.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy & vision -->
+  <section data-theme="royal" class="themed noise relative overflow-hidden">
+    <div class="aura -right-24 top-0 h-[520px] w-[520px]" style="--aura-color: rgb(245 184 77 / 0.16)" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <div class="grid gap-12 lg:grid-cols-2 lg:gap-20">
+        <div data-reveal>
+          <p class="eyebrow !text-lavender-soft/70">Our philosophy</p>
+          <h2 class="display mt-5 text-balance text-[clamp(2.1rem,4.4vw,3.8rem)]">Cause with us you <span class="text-gradient-warm">live the future.</span></h2>
+          <p class="t-lead mt-6 max-w-xl text-lavender-soft/80">
+            We believe the future is shaped by the people who choose to build it. Our tagline invites you to join that work with us, not to watch from the side.
+          </p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2" data-reveal style="--reveal-delay: 120ms">
+          <div class="rounded-3xl border border-ivory/15 bg-ink/25 p-6">
+            <p class="eyebrow !text-amber">Vision</p>
+            <p class="mt-3 leading-relaxed text-lavender-soft/85">
+              A studio known for products that feel both advanced and natural to use. Software that keeps people first and data close to home.
+            </p>
+          </div>
+          <div class="rounded-3xl border border-ivory/15 bg-ink/25 p-6">
+            <p class="eyebrow !text-amber">Approach</p>
+            <p class="mt-3 leading-relaxed text-lavender-soft/85">
+              We start with the real problem, prototype early, verify details and refine the experience until it feels effortless.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core values -->
+  <section data-theme="dark" class="themed relative overflow-hidden">
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <SectionHeading eyebrow="Core values" title="What we stand for." lead="Six ideas that guide how we design, build and communicate." />
+      <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {values.map((v, i) => (
+          <li class="panel panel-hover group relative overflow-hidden p-6 md:p-7" data-reveal style={`--reveal-delay: ${(i % 3) * 80}ms`}>
+            <span class="absolute right-6 top-6 h-2.5 w-2.5 rounded-full transition-transform duration-300 group-hover:scale-150" style={`background: ${v.accent}`} aria-hidden="true"></span>
+            <h3 class="font-display text-2xl tracking-tight">{v.title}</h3>
+            <p class="muted mt-2.5 leading-relaxed">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Founders -->
+  <section id="founders" data-theme="light" class="themed scroll-mt-20 relative overflow-hidden">
+    <div class="aura -left-32 top-20 h-[420px] w-[420px]" style="--aura-color: rgb(124 58 237 / 0.14)" aria-hidden="true"></div>
+    <div class="wrap relative z-10 py-24 md:py-32">
+      <SectionHeading
+        eyebrow="The founders"
+        title="The two people behind AMETHYST."
+        lead="These profiles are ready for the real details. Names, roles, biographies, photos and links can be edited in src/data/founders.ts."
+      />
+      <div class="mt-12 grid gap-5 md:grid-cols-2">
+        {founders.map((f, i) => <FounderCard founder={f} index={i} />)}
+      </div>
+      <p class="mt-6 text-xs text-[color:var(--fg-muted)]" data-reveal>
+        All founder content shown here is placeholder content. No founder details have been invented.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    text="Want to know more about the studio or work with us? Start a conversation."
+    secondaryLabel="More about Amethyst Ecos"
+    secondaryHref="/products/amethyst-ecos"
+  />
+</BaseLayout>
