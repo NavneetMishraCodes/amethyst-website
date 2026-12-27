@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "product": "amethyst-ecos",
+  "productName": "Amethyst Ecos",
+  "channel": "stable",
+  "version": "1.0.0",
+  "releaseDate": "2026-12-18",
+  "mandatory": false,
+  "minimumSupportedVersion": "1.0.0",
+  "notes": [
+    "Current baseline release of Amethyst Ecos.",
+    "No newer release has been published yet."
+  ],
+  "assets": [],
+  "signature": null
+}

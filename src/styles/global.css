@@ -135,6 +135,13 @@ button {
   html.has-custom-cursor button {
     cursor: none;
   }
+  /* Keep the native text caret and text cursor over form fields. */
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [contenteditable='true'] {
+    cursor: auto;
+  }
 }
 
 

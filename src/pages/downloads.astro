@@ -3,52 +3,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CtaBand from '../components/CtaBand.astro';
-import DownloadsClient, { type DownloadAsset } from '../components/DownloadsClient';
-import { releases, platforms, distributionChannels, getAvailableAssets, formatFileSize } from '../data/releases';
+import DownloadsClient from '../components/DownloadsClient';
+import { platforms, distributionChannels } from '../data/releases';
 
-// Only assets with an official https URL are passed to the page.
-const assets: DownloadAsset[] = getAvailableAssets(releases).map(({ release, asset }) => ({
-  version: release.version,
-  releaseDate: release.releaseDate,
-  notes: release.notes,
-  platform: asset.platform,
-  architecture: asset.architecture,
-  fileName: asset.fileName,
-  fileSize: formatFileSize(asset.fileSizeBytes),
-  url: asset.url,
-  sha256: asset.sha256,
-  systemRequirements: asset.systemRequirements,
-}));
-
-const configured = assets.length > 0;
 const clientPlatforms = platforms.map((p) => ({ id: p.id, label: p.label, short: p.short }));
 const clientChannels = distributionChannels.map((c) => ({ label: c.label, status: c.status, note: c.note }));
 ---
 
 <BaseLayout
   title="Downloads"
-  description="Official downloads for Amethyst Ecos on Android, Windows and Linux. Release files appear here only when official release metadata is supplied."
+  description="Official downloads for Amethyst Ecos on Android, Windows and Linux. Version and files come from the live stable release manifest."
 >
   <PageHero
     eyebrow="Downloads"
-    title="Amethyst Ecos, <span class='text-gradient'>ready when it is ready.</span>"
-    lead="This is the official download hub for Amethyst Ecos. We only list files that really exist. Today there is no public release yet, so this page shows the live status instead of a download button."
+    title="Amethyst Ecos, <span class='text-gradient'>latest stable release.</span>"
+    lead="This is the official download hub for Amethyst Ecos. The version and packages come directly from the live release manifest. We only list files that really exist, and nothing downloads automatically."
   >
     <div class="mt-8 flex flex-wrap items-center gap-2" data-reveal style="--reveal-delay: 220ms">
-      <span class="pill !border-lavender/25"><span class="pill-dot" aria-hidden="true"></span>{configured ? 'Release available' : 'Upcoming release'}</span>
+      <span class="pill !border-lavender/25"><span class="pill-dot" aria-hidden="true"></span>Live release manifest</span>
       <span class="pill !border-lavender/25">Android · Windows · Linux</span>
     </div>
   </PageHero>
-
-  <!-- Status banner -->
-  {!configured && (
-    <div data-theme="royal" class="themed border-b border-ivory/10">
-      <div class="wrap flex flex-col gap-2 py-5 text-sm text-lavender-soft/85 sm:flex-row sm:items-center sm:justify-between">
-        <p><strong class="font-medium text-ivory">No release is published yet.</strong> All download values below are empty on purpose. Nothing is invented.</p>
-        <a href="/docs/faqs" class="shrink-0 text-ivory underline decoration-amber underline-offset-4 hover:text-amber">Read the FAQs →</a>
-      </div>
-    </div>
-  )}
 
   <!-- Download hub -->
   <section data-theme="light" class="themed">
@@ -56,10 +31,10 @@ const clientChannels = distributionChannels.map((c) => ({ label: c.label, status
       <SectionHeading
         eyebrow="Official files"
         title="Choose your platform."
-        lead="We detect your operating system to make a suggestion. You always choose the platform yourself. Nothing downloads automatically."
+        lead="The latest stable release comes from the live release manifest. We detect your operating system to make a suggestion. You always choose the platform yourself. Nothing downloads automatically."
       />
       <div class="mt-12">
-        <DownloadsClient client:visible assets={assets} platforms={clientPlatforms} channels={clientChannels} />
+        <DownloadsClient client:visible platforms={clientPlatforms} channels={clientChannels} />
       </div>
     </div>
   </section>
@@ -71,13 +46,13 @@ const clientChannels = distributionChannels.map((c) => ({ label: c.label, status
       <SectionHeading
         eyebrow="Release information"
         title="What every release will show."
-        lead="Each official file comes with complete metadata. If a value is missing, it is shown as not supplied, never guessed."
+        lead="Each official file comes with complete metadata from the release manifest. If a value is missing, it is shown as not supplied, never guessed."
       />
       <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { t: 'Version & date', d: 'The release version and its official release date.' },
-          { t: 'Platform & architecture', d: 'The platform and CPU architecture the file was built for.' },
-          { t: 'File size & requirements', d: 'The exact file size and the system requirements.' },
+          { t: 'Version & date', d: 'The latest stable version and its official release date from the live manifest.' },
+          { t: 'Platform & architecture', d: 'Windows, Linux RPM, Linux DEB and Android packages, including the CPU architecture the file was built for.' },
+          { t: 'File size & package type', d: 'The exact file size and package type, with clear notes for RPM and DEB packages.' },
           { t: 'SHA-256 checksum', d: 'A checksum to verify your download. Copy it from the download card.' },
         ].map((item, i) => (
           <div class="panel p-6" data-reveal style={`--reveal-delay: ${(i % 4) * 70}ms`}>
@@ -87,27 +62,28 @@ const clientChannels = distributionChannels.map((c) => ({ label: c.label, status
           </div>
         ))}
       </div>
-
-      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+      <div class="mt-12 grid gap-4 md:grid-cols-2">
         <div class="panel p-7 md:p-8" data-reveal>
-          <h3 class="font-display text-2xl tracking-tight">How to verify a checksum</h3>
-          <p class="muted mt-2 text-sm leading-relaxed">When a release is published, compare the SHA-256 value shown on its download card with a checksum you compute from the file you downloaded.</p>
-          <pre class="mt-4 overflow-x-auto rounded-xl border hairline bg-ink/40 p-4 font-mono text-xs leading-relaxed text-lavender"><code># Windows (PowerShell)
-Get-FileHash .\Amethyst.Ecos-setup.exe -Algorithm SHA256
+          <h3 class="font-display text-2xl tracking-tight">Verify your download</h3>
+          <p class="muted mt-2 text-sm leading-relaxed">
+            Each download card shows the SHA-256 checksum from the release manifest. Compare it with the file you downloaded.
+          </p>
+          <pre class="mt-5 overflow-x-auto rounded-xl border hairline bg-ink/40 p-4 font-mono text-xs leading-relaxed text-lavender"><code># Windows (PowerShell)
+Get-FileHash .\AmethystEcos-1.0.0-win-x64.zip -Algorithm SHA256
 
 # Linux
-sha256sum ./Amethyst.Ecos-package
+sha256sum ./AmethystEcos-1.0.0-amd64.deb
 
 # Android
-# Compare with the checksum shown on the release card.</code></pre>
+# Compare with the checksum shown on the download card.</code></pre>
         </div>
         <div class="panel p-7 md:p-8" data-reveal style="--reveal-delay: 90ms">
           <h3 class="font-display text-2xl tracking-tight">Official release host</h3>
           <p class="muted mt-2 text-sm leading-relaxed">
-            Launch distribution will use official GitHub Releases where available. Every download link on this page points to the official release URL from the release metadata. We never mirror or re-host files.
+            Every download button uses the exact GitHub Release asset URL from the live release manifest. We never mirror or re-host files, and a new release does not need a new website deployment.
           </p>
           <ul class="mt-5 space-y-3 text-sm text-[color:var(--fg-muted)]">
-            <li class="flex gap-3"><span class="mt-0.5 text-cyan" aria-hidden="true">◆</span>Only https links from supplied release metadata are shown.</li>
+            <li class="flex gap-3"><span class="mt-0.5 text-cyan" aria-hidden="true">◆</span>Only validated HTTPS links to the official Amethyst repository are shown.</li>
             <li class="flex gap-3"><span class="mt-0.5 text-cyan" aria-hidden="true">◆</span>Store links (Play Store, Microsoft Store) will be added when available.</li>
             <li class="flex gap-3"><span class="mt-0.5 text-cyan" aria-hidden="true">◆</span>No download starts without your click.</li>
           </ul>
@@ -120,7 +96,7 @@ sha256sum ./Amethyst.Ecos-package
   <section data-theme="ivory-warm" class="themed">
     <div class="wrap py-24 md:py-32">
       <SectionHeading eyebrow="Before you install" title="Read the guides." lead="Setup instructions are being written and verified. Placeholders are clearly marked in the documentation." />
-      <div class="mt-12 grid gap-4 md:grid-cols-3">
+      <div class="mt-12 grid gap-3 md:grid-cols-3">
         {[
           { t: 'Getting started', href: '/docs/getting-started', d: 'What Amethyst Ecos is and what you need before you start.' },
           { t: 'Installation', href: '/docs/installation', d: 'Platform guides for Android, Windows and Linux.' },

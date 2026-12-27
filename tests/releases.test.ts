@@ -1,65 +1,280 @@
 import { describe, expect, it } from 'vitest';
+import { Buffer } from 'node:buffer';
+import { readFileSync } from 'node:fs';
 import {
-  releases,
+  MANIFEST_PATH,
+  OFFICIAL_RELEASES_URL,
+  ManifestError,
+  downloadButtonLabel,
+  fetchUpdateManifest,
   formatFileSize,
-  getAvailableAssets,
+  formatPackageLabel,
+  groupDownloadsByPlatform,
   isDownloadable,
   isValidSha256,
-  type Release,
+  packageDescription,
+  parseUpdateManifest,
+  parseUpdateManifestText,
+  type ManifestFetcher,
   type ReleaseAsset,
 } from '../src/data/releases';
 
-const asset = (over: Partial<ReleaseAsset> = {}): ReleaseAsset => ({
-  platform: 'windows',
-  architecture: 'x64',
-  fileName: 'Amethyst.Ecos-1.0.0-windows-x64.exe',
-  fileSizeBytes: 1024,
-  url: 'https://github.com/example/releases/download/v1.0.0/app.exe',
-  sha256: 'a'.repeat(64),
-  systemRequirements: ['Windows 10 or newer'],
-  ...over,
+const VERSION = '1.0.1';
+const RELEASE_BASE = `https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}`;
+const TEST_SIGNATURE = {
+  algorithm: 'ed25519',
+  keyId: 'test-key',
+  value: Buffer.alloc(64, 7).toString('base64'),
+};
+
+type AssetOverrides = Partial<Omit<ReleaseAsset, 'url'>> & { url?: string; version?: string };
+
+function asset(over: AssetOverrides = {}): Record<string, unknown> {
+  const version = over.version ?? VERSION;
+  const fileName = over.fileName ?? 'AmethystEcos-1.0.1-amd64.deb';
+  return {
+    platform: over.platform ?? 'linux',
+    architecture: over.architecture ?? 'x64',
+    format: over.format ?? 'deb',
+    fileName,
+    sizeBytes: over.sizeBytes === undefined ? 1000 : over.sizeBytes,
+    url:
+      over.url ??
+      `https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${version}/${encodeURIComponent(fileName)}`,
+    sha256: over.sha256 ?? 'a'.repeat(64),
+  };
+}
+
+function manifest(over: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    schemaVersion: 1,
+    product: 'amethyst-ecos',
+    productName: 'Amethyst Ecos',
+    channel: 'stable',
+    version: VERSION,
+    releaseDate: '2027-01-15',
+    mandatory: false,
+    minimumSupportedVersion: '1.0.0',
+    notes: ['Test note'],
+    assets: [asset()],
+    signature: TEST_SIGNATURE,
+    ...over,
+  };
+}
+
+const expectInvalid = (over: Record<string, unknown>, pattern?: RegExp) => {
+  expect(() => parseUpdateManifest(manifest(over))).toThrow(ManifestError);
+  if (pattern) {
+    expect(() => parseUpdateManifest(manifest(over))).toThrow(pattern);
+  }
+};
+
+describe('shared update manifest', () => {
+  it('accepts the published v1.0.0 baseline manifest with no invented assets', () => {
+    const text = readFileSync('public/updates/stable.json', 'utf8');
+    const parsed = parseUpdateManifestText(text);
+    expect(parsed.version).toBe('1.0.0');
+    expect(parsed.product).toBe('amethyst-ecos');
+    expect(parsed.channel).toBe('stable');
+    expect(parsed.assets).toEqual([]);
+    expect(parsed.signature).toBeNull();
+    const grouped = groupDownloadsByPlatform(parsed);
+    expect(grouped.android).toEqual([]);
+    expect(grouped.windows).toEqual([]);
+    expect(grouped.linux).toEqual([]);
+  });
+
+  it('accepts the signed newer test fixture and exposes every package', () => {
+    const text = readFileSync('tests/fixtures/updates/stable-newer.json', 'utf8');
+    const parsed = parseUpdateManifestText(text);
+    expect(parsed.version).toBe(VERSION);
+    expect(parsed.signature?.algorithm).toBe('ed25519');
+    expect(parsed.assets).toHaveLength(4);
+    const grouped = groupDownloadsByPlatform(parsed);
+    expect(grouped.windows.map((a) => a.format)).toEqual(['exe']);
+    expect(grouped.linux.map((a) => a.format)).toEqual(['rpm', 'deb']);
+    expect(grouped.android.map((a) => a.architecture)).toEqual(['arm64']);
+    for (const list of Object.values(grouped)) {
+      for (const item of list) {
+        expect(item.url.startsWith(`${RELEASE_BASE}/`)).toBe(true);
+        expect(item.url).toBe(parsed.assets.find((a) => a.fileName === item.fileName)?.url);
+      }
+    }
+  });
+
+  it('keeps Linux RPM and DEB separate and only shows Android architectures that exist', () => {
+    const parsed = parseUpdateManifest(
+      manifest({
+        version: '2.3.4',
+        assets: [
+          asset({ version: '2.3.4', platform: 'android', architecture: 'universal', format: 'apk', fileName: 'AmethystEcos-2.3.4-android.apk' }),
+          asset({ version: '2.3.4', platform: 'linux', architecture: 'x64', format: 'deb', fileName: 'AmethystEcos-2.3.4-amd64.deb' }),
+          asset({ version: '2.3.4', platform: 'linux', architecture: 'x64', format: 'rpm', fileName: 'AmethystEcos-2.3.4-x86_64.rpm' }),
+          asset({ version: '2.3.4', platform: 'windows', architecture: 'x64', format: 'zip', fileName: 'AmethystEcos-2.3.4-win-x64.zip' }),
+        ],
+      }),
+    );
+    const grouped = groupDownloadsByPlatform(parsed);
+    expect(grouped.linux.map((a) => [a.format, a.fileName])).toEqual([
+      ['rpm', 'AmethystEcos-2.3.4-x86_64.rpm'],
+      ['deb', 'AmethystEcos-2.3.4-amd64.deb'],
+    ]);
+    expect(formatPackageLabel(grouped.linux[0])).toContain('RPM');
+    expect(formatPackageLabel(grouped.linux[1])).toContain('DEB');
+    expect(downloadButtonLabel(grouped.linux[0])).toBe('Linux RPM (x64)');
+    expect(downloadButtonLabel(grouped.linux[1])).toBe('Linux DEB (x64)');
+    expect(grouped.android).toHaveLength(1);
+    expect(grouped.android[0].architecture).toBe('universal');
+    expect(downloadButtonLabel(grouped.android[0])).toBe('Android APK (universal)');
+    expect(grouped.windows[0].format).toBe('zip');
+    expect(grouped.android.some((a) => a.architecture === 'arm64')).toBe(false);
+  });
+
+  it('uses the manifest version for every card rather than a hardcoded version', () => {
+    const parsed = parseUpdateManifest(
+      manifest({
+        version: '3.0.0',
+        assets: [asset({ version: '3.0.0', fileName: 'AmethystEcos-3.0.0-amd64.deb' })],
+      }),
+    );
+    expect(parsed.version).toBe('3.0.0');
+    expect(groupDownloadsByPlatform(parsed).linux[0].version).toBe('3.0.0');
+  });
+
+  it('rejects unsigned download assets, but allows the empty baseline', () => {
+    expectInvalid({ signature: null }, /signed/i);
+    expect(() => parseUpdateManifest(manifest({ assets: [], signature: null }))).not.toThrow();
+    expectInvalid({ signature: { algorithm: 'rsa', keyId: 'x', value: TEST_SIGNATURE.value } });
+    expectInvalid({ signature: { algorithm: 'ed25519', keyId: 'x', value: 'not-base64' } });
+    expectInvalid({ signature: { algorithm: 'ed25519', keyId: '', value: TEST_SIGNATURE.value } });
+    expectInvalid({ signature: 'signed' });
+  });
+
+  it('rejects the wrong identity, channel, schema, version or date', () => {
+    expectInvalid({ product: 'other-app' }, /Amethyst Ecos/i);
+    expectInvalid({ channel: 'beta' }, /stable/i);
+    expectInvalid({ schemaVersion: 2 }, /schema/i);
+    expectInvalid({ version: '1.0' }, /semantic version/i);
+    expectInvalid({ releaseDate: '2027-02-30' }, /release date/i);
+    expectInvalid({ releaseDate: '15/01/2027' }, /release date/i);
+    expectInvalid({ mandatory: 'no' }, /mandatory/i);
+    expectInvalid({ notes: 'notes' }, /notes/i);
+    expectInvalid({ notes: [1] }, /notes/i);
+    expectInvalid({ minimumSupportedVersion: '1' }, /minimumSupportedVersion/i);
+  });
+
+  it('rejects insecure URLs, non-official URLs and mismatched asset URLs', () => {
+    expectInvalid({
+      assets: [asset({ url: `http://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}/AmethystEcos-1.0.1-amd64.deb` })],
+    }, /HTTPS/i);
+    expectInvalid({
+      assets: [asset({ url: `https://example.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}/AmethystEcos-1.0.1-amd64.deb` })],
+    }, /official GitHub/i);
+    expectInvalid({
+      assets: [asset({ url: `https://github.com/SomeoneElse/amethyst-ecos/releases/download/v${VERSION}/AmethystEcos-1.0.1-amd64.deb` })],
+    }, /official release asset/i);
+    expectInvalid({
+      assets: [asset({ url: `https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v9.9.9/AmethystEcos-1.0.1-amd64.deb` })],
+    }, /official release asset/i);
+    expectInvalid({
+      assets: [asset({ url: `${RELEASE_BASE}/DifferentName.deb` })],
+    }, /file name/i);
+    expectInvalid({
+      assets: [asset({ url: `${RELEASE_BASE}/AmethystEcos-1.0.1-amd64.deb?download=1` })],
+    }, /query or fragment/i);
+    expectInvalid({ assets: [asset({ url: 'not a url' })] }, /invalid download URL/i);
+    expectInvalid({ assets: [asset({ fileName: '../evil.deb' })] }, /file name/i);
+    expectInvalid({ assets: [asset({ fileName: 'bad\\name.deb' })] }, /file name/i);
+  });
+
+  it('rejects unsupported platforms, formats, bad checksums, bad sizes and duplicates', () => {
+    expectInvalid({ assets: [asset({ platform: 'macos' as never })] }, /platform/i);
+    expectInvalid({ assets: [asset({ format: 'apk' })] }, /format/i);
+    expectInvalid({ assets: [asset({ platform: 'windows', format: 'rpm', fileName: 'app.rpm' })] }, /format/i);
+    expectInvalid({ assets: [asset({ sha256: 'xyz' })] }, /SHA-256/i);
+    expectInvalid({ assets: [asset({ sha256: 'g'.repeat(64) })] }, /SHA-256/i);
+    expectInvalid({ assets: [asset({ sizeBytes: 0 })] }, /file size/i);
+    expectInvalid({ assets: [asset({ sizeBytes: -5 })] }, /file size/i);
+    expectInvalid({ assets: [asset({ architecture: 'x64/../../etc' })] }, /architecture/i);
+    expectInvalid(
+      {
+        assets: [
+          asset({ platform: 'linux', format: 'deb', architecture: 'x64', fileName: 'a.deb' }),
+          asset({ platform: 'linux', format: 'deb', architecture: 'x64', fileName: 'b.deb' }),
+        ],
+      },
+      /Duplicate/i,
+    );
+  });
+
+  it('rejects malformed JSON and non-object roots', () => {
+    expect(() => parseUpdateManifestText('{bad')).toThrow(/not valid JSON/i);
+    expect(() => parseUpdateManifest([])).toThrow(/JSON object/i);
+    expect(() => parseUpdateManifest(null)).toThrow(/JSON object/i);
+  });
 });
 
-describe('release helpers', () => {
-  it('ships no configured releases by default (nothing is invented)', () => {
-    expect(releases).toEqual([]);
-    expect(getAvailableAssets(releases)).toEqual([]);
+describe('fetchUpdateManifest', () => {
+  it('requests the same-origin manifest with cache no-store', async () => {
+    const fixture = readFileSync('tests/fixtures/updates/stable-newer.json', 'utf8');
+    const seen: { url?: string; init?: { cache: string; headers: Record<string, string> } } = {};
+    const fetcher: ManifestFetcher = async (url, init) => {
+      seen.url = url;
+      seen.init = init;
+      return { ok: true, status: 200, json: async () => JSON.parse(fixture) };
+    };
+    const parsed = await fetchUpdateManifest({ fetcher });
+    expect(seen.url).toBe(MANIFEST_PATH);
+    expect(seen.init?.cache).toBe('no-store');
+    expect(seen.init?.headers.Accept).toBe('application/json');
+    expect(parsed.version).toBe(VERSION);
+    expect(MANIFEST_PATH).toBe('/updates/stable.json');
+    expect(OFFICIAL_RELEASES_URL).toBe('https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases');
   });
 
-  it('only treats assets with an official https URL as downloadable', () => {
-    expect(isDownloadable(asset())).toBe(true);
-    expect(isDownloadable(asset({ url: '' }))).toBe(false);
-    expect(isDownloadable(asset({ url: 'http://insecure.example/app.exe' }))).toBe(false);
-    expect(isDownloadable(asset({ url: '#' }))).toBe(false);
+  it('shows an error on HTTP failure, network failure, bad JSON or invalid manifest', async () => {
+    await expect(
+      fetchUpdateManifest({ fetcher: async () => ({ ok: false, status: 503, json: async () => ({}) }) }),
+    ).rejects.toThrow(/HTTP 503/);
+    await expect(
+      fetchUpdateManifest({
+        fetcher: async () => {
+          throw new Error('offline');
+        },
+      }),
+    ).rejects.toThrow(/could not be reached/i);
+    await expect(
+      fetchUpdateManifest({ fetcher: async () => ({ ok: true, status: 200, json: async () => { throw new Error('bad'); } }) }),
+    ).rejects.toThrow(/not valid JSON/i);
+    await expect(
+      fetchUpdateManifest({ fetcher: async () => ({ ok: true, status: 200, json: async () => manifest({ product: 'other' }) }) }),
+    ).rejects.toThrow(/Amethyst Ecos/i);
+  });
+});
+
+describe('manifest helpers', () => {
+  it('only treats assets with a valid https URL and checksum as downloadable', () => {
+    const base: ReleaseAsset = {
+      platform: 'linux',
+      architecture: 'x64',
+      format: 'deb',
+      fileName: 'AmethystEcos-1.0.1-amd64.deb',
+      sizeBytes: 1000,
+      url: `${RELEASE_BASE}/AmethystEcos-1.0.1-amd64.deb`,
+      sha256: 'a'.repeat(64),
+    };
+    expect(isDownloadable(base)).toBe(true);
+    expect(isDownloadable({ ...base, url: '' })).toBe(false);
+    expect(isDownloadable({ ...base, url: 'http://insecure.example/app.deb' })).toBe(false);
+    expect(isDownloadable({ ...base, sha256: 'abc' })).toBe(false);
+    expect(packageDescription(base)).toContain('Debian');
   });
 
-  it('returns valid assets from the newest release first', () => {
-    const list: Release[] = [
-      {
-        version: '1.0.0',
-        releaseDate: '2027-01-01',
-        notes: [],
-        assets: [asset({ fileName: 'old.exe' }), asset({ url: '', fileName: 'missing.exe' })],
-      },
-      {
-        version: '1.1.0',
-        releaseDate: '2027-02-01',
-        notes: [],
-        assets: [asset({ fileName: 'new.exe' })],
-      },
-    ];
-    const result = getAvailableAssets(list);
-    expect(result.map((r) => r.asset.fileName)).toEqual(['new.exe', 'old.exe']);
-  });
-
-  it('validates SHA-256 checksums', () => {
+  it('validates SHA-256 checksums and formats file sizes', () => {
     expect(isValidSha256('a'.repeat(64))).toBe(true);
     expect(isValidSha256('A1'.repeat(32))).toBe(true);
     expect(isValidSha256('abc')).toBe(false);
     expect(isValidSha256('g'.repeat(64))).toBe(false);
-  });
-
-  it('formats file sizes and handles missing values', () => {
     expect(formatFileSize(null)).toBe('Not supplied');
     expect(formatFileSize(0)).toBe('Not supplied');
     expect(formatFileSize(512)).toBe('512 B');

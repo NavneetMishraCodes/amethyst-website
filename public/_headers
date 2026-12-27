@@ -1,0 +1,5 @@
+# Cloudflare Pages response headers.
+# Update manifests must never be served from a stale cache, so clients see a
+# new release as soon as it is deployed. Other site assets keep default caching.
+/updates/*.json
+  Cache-Control: no-store, max-age=0, must-revalidate

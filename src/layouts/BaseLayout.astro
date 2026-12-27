@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { title, description, noindex = false, ogType = 'website' } = Astro.props;
-const siteUrl = Astro.site ?? new URL('https://your-domain.example');
+const siteUrl = Astro.site ?? new URL('https://amethyst.anofficialamethyst.workers.dev');
 const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', siteUrl).href;
 // Replace /images/og-placeholder.png with a real 1200x630 image when ready.
 const ogImage = new URL('/images/og-placeholder.png', siteUrl).href;

@@ -5,9 +5,12 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
 
-// The real domain is not chosen yet. SITE_URL can be set in .env (see .env.example).
+// Production Worker URL: https://amethyst.anofficialamethyst.workers.dev
+// Priority: explicit process environment SITE_URL, then .env SITE_URL, then
+// the production URL.
 const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
-const site = env.SITE_URL || 'https://your-domain.example';
+const site =
+  process.env.SITE_URL || env.SITE_URL || 'https://amethyst.anofficialamethyst.workers.dev';
 
 export default defineConfig({
   site,

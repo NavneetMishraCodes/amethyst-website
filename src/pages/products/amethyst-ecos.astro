@@ -5,10 +5,8 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import EcosDemo from '../../components/EcosDemo';
 import { getEcos } from '../../data/products';
-import { releases, getAvailableAssets } from '../../data/releases';
 
 const ecos = getEcos();
-const hasRelease = getAvailableAssets(releases).length > 0;
 
 const iconPaths: Record<string, string> = {
   wifi: 'M3 9a15 15 0 0 1 18 0M6.5 12.5a10 10 0 0 1 11 0M10 16a5 5 0 0 1 4 0',
@@ -257,7 +255,7 @@ const iconPaths: Record<string, string> = {
       </div>
       <div class="mt-10 flex flex-wrap items-center gap-4" data-reveal>
         <a href="/downloads" class="btn btn-primary">Go to downloads <span aria-hidden="true">→</span></a>
-        {!hasRelease && <span class="text-sm text-[color:var(--fg-muted)]">No official release is available yet. The download page shows live release status.</span>}
+        <span class="text-sm text-[color:var(--fg-muted)]">The downloads page shows the live version and packages from the release manifest.</span>
       </div>
     </div>
   </section>

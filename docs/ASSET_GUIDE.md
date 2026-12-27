@@ -115,10 +115,10 @@ Keep the same path, or update `ogImage` in `src/layouts/BaseLayout.astro`.
 
 ## 10. Domain and SEO
 
-Set `SITE_URL` in `.env` (copy `.env.example`). This updates canonical URLs,
-Open Graph URLs, `robots.txt` and `sitemap-index.xml`. The fallback
-`https://your-domain.example` is a placeholder and must be replaced before
-launch.
+Set `SITE_URL` in `.env` (copy `.env.example`) only to override the production
+default. The default and production URL is
+`https://amethyst.anofficialamethyst.workers.dev`. This updates canonical URLs,
+Open Graph URLs, `robots.txt` and `sitemap-index.xml`.
 
 ## 11. Framing and image sizes
 

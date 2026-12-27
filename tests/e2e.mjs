@@ -4,7 +4,7 @@
  * Set CHROME_PATH if Chrome is not at the default location.
  */
 import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const BASE = process.env.BASE_URL || 'http://localhost:4321';
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
@@ -16,7 +16,7 @@ const pages = [
   { path: '/products', h1: /Products from/i },
   { path: '/products/amethyst-ecos', h1: /Your devices/i },
   { path: '/technology', h1: /curiosity/i },
-  { path: '/downloads', h1: /ready when it is ready/i },
+  { path: '/downloads', h1: /latest stable release/i },
   { path: '/docs', h1: /clearly written/i },
   { path: '/docs/getting-started', h1: /Getting started/i },
   { path: '/docs/installation', h1: /Installation/i },
@@ -211,7 +211,7 @@ try {
     await page.close();
   }
 
-  // ---------- 7. Downloads: OS detection, manual selection, honest empty state ----------
+  // ---------- 7. Downloads: live manifest, OS detection, direct links ----------
   console.log('\n[6] Downloads page');
   {
     const page = await browser.newPage();
@@ -221,15 +221,27 @@ try {
     await page.goto(BASE + '/downloads', { waitUntil: 'load' });
     // The download hub hydrates when it scrolls into view (client:visible).
     await page.evaluate(() => document.getElementById('tab-android')?.scrollIntoView({ block: 'center' }));
-    await page.waitForFunction(() => /looks like it runs/i.test(document.body.innerText), { timeout: 8000 }).catch(() => {});
-    const text = await page.evaluate(() => document.querySelector('[aria-live="polite"]')?.textContent ?? document.body.innerText);
-    if (/looks like it runs\s*Windows/i.test(text)) pass('Windows user agent gets a Windows recommendation');
+    await page.waitForFunction(
+      () => document.getElementById('release-status')?.getAttribute('data-release-state') === 'ready',
+      { timeout: 8000 },
+    ).catch(() => {});
+    const base = await page.evaluate(() => ({
+      recommendation: document.getElementById('device-recommendation')?.textContent ?? '',
+      release: document.getElementById('release-status')?.textContent ?? '',
+      version: document.getElementById('release-status')?.getAttribute('data-release-version'),
+      state: document.getElementById('release-status')?.getAttribute('data-release-state'),
+      downloadCount: document.querySelectorAll('a[download]').length,
+    }));
+    if (/looks like it runs\s*Windows/i.test(base.recommendation)) pass('Windows user agent gets a Windows recommendation');
     else fail('Windows recommendation not shown');
-    // Nothing downloads automatically: the page must have no download links while no release exists.
-    const dl = await page.evaluate(() => document.querySelectorAll('a[download]').length);
-    if (dl === 0) pass('no download links exist while no release is configured (no fake buttons)');
-    else fail(`${dl} download links exist without release metadata`);
-    // Manual selection
+    if (base.state === 'ready' && base.version === '1.0.0' && /Latest stable release/i.test(base.release)) {
+      pass('published baseline manifest version is fetched and shown dynamically');
+    } else {
+      fail(`live manifest status issue: ${JSON.stringify({ ...base, release: base.release.slice(0, 100) })}`);
+    }
+    if (base.downloadCount === 0) pass('no download links are shown while the baseline manifest has no assets');
+    else fail(`${base.downloadCount} download links exist without manifest assets`);
+    // Manual selection with the baseline manifest (no Linux assets yet).
     await page.click('#tab-linux');
     await page.waitForFunction(() => document.getElementById('panel-linux') !== null, { timeout: 4000 }).catch(() => {});
     const linux = await page.evaluate(() => ({
@@ -237,9 +249,81 @@ try {
       heading: document.querySelector('#panel-linux h3')?.textContent ?? '',
       text: document.getElementById('panel-linux')?.textContent ?? '',
     }));
-    if (linux.selected === 'true' && /Linux downloads/.test(linux.heading) && /coming soon/i.test(linux.text)) pass('manual platform selection works and shows honest upcoming state');
-    else fail(`manual selection issue: ${JSON.stringify({ ...linux, text: linux.text.slice(0, 80) })}`);
+    if (linux.selected === 'true' && /Linux downloads/.test(linux.heading) && /No official Linux package yet/.test(linux.text) && /v1\.0\.0/.test(linux.text)) {
+      pass('manual platform selection shows the manifest version and an honest unavailable state');
+    } else {
+      fail(`manual selection issue: ${JSON.stringify({ ...linux, text: linux.text.slice(0, 100) })}`);
+    }
     await page.screenshot({ path: `${SHOTS}/downloads-desktop.png` });
+    await page.close();
+  }
+
+  // ---------- 7b. Downloads with a simulated newer manifest (no network download) ----------
+  console.log('\n[6b] Downloads page with newer manifest fixture');
+  {
+    const fixture = readFileSync('tests/fixtures/updates/stable-newer.json', 'utf8');
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 1000 });
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      if (req.url().endsWith('/updates/stable.json')) {
+        void req.respond({ status: 200, contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: fixture });
+      } else {
+        void req.continue();
+      }
+    });
+    await page.goto(BASE + '/downloads', { waitUntil: 'load' });
+    await page.evaluate(() => document.getElementById('tab-linux')?.scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(
+      () => document.getElementById('release-status')?.getAttribute('data-release-version') === '1.0.1',
+      { timeout: 8000 },
+    ).catch(() => {});
+    const status = await page.evaluate(() => ({
+      version: document.getElementById('release-status')?.getAttribute('data-release-version'),
+      text: document.getElementById('release-status')?.textContent ?? '',
+    }));
+    if (status.version === '1.0.1' && /Amethyst Ecos\s*v1\.0\.1/.test(status.text)) pass('newer manifest version is shown without a website rebuild');
+    else fail(`newer manifest version not shown: ${JSON.stringify({ ...status, text: status.text.slice(0, 100) })}`);
+
+    await page.click('#tab-linux');
+    const linuxLinks = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#panel-linux a[download]')).map((a) => ({
+        href: a.getAttribute('href'),
+        download: a.getAttribute('download'),
+        target: a.getAttribute('target'),
+        text: a.textContent ?? '',
+      })),
+    );
+    const linuxOk =
+      linuxLinks.length === 2 &&
+      linuxLinks[0].href === 'https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-1.fc45.x86_64.rpm' &&
+      linuxLinks[1].href === 'https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-amd64.deb' &&
+      /RPM/.test(linuxLinks[0].text) &&
+      /DEB/.test(linuxLinks[1].text) &&
+      linuxLinks.every((l) => l.target === null && l.download !== null);
+    if (linuxOk) pass('Linux shows separate direct RPM and DEB download buttons with no new tab');
+    else fail(`Linux download buttons issue: ${JSON.stringify(linuxLinks)}`);
+
+    await page.click('#tab-windows');
+    const winLinks = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#panel-windows a[download]')).map((a) => ({ href: a.getAttribute('href'), target: a.getAttribute('target') })),
+    );
+    if (winLinks.length === 1 && /releases\/download\/v1\.0\.1\/AmethystEcos-1\.0\.1-win-x64\.exe$/.test(winLinks[0].href ?? '') && winLinks[0].target === null) {
+      pass('Windows shows the direct GitHub Release asset URL');
+    } else {
+      fail(`Windows download button issue: ${JSON.stringify(winLinks)}`);
+    }
+
+    await page.click('#tab-android');
+    const androidLinks = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#panel-android a[download]')).map((a) => ({ href: a.getAttribute('href'), download: a.getAttribute('download') })),
+    );
+    if (androidLinks.length === 1 && androidLinks[0].download === 'AmethystEcos-1.0.1-android.apk' && /releases\/download\/v1\.0\.1\//.test(androidLinks[0].href ?? '')) {
+      pass('Android shows only the published architecture from the manifest');
+    } else {
+      fail(`Android download button issue: ${JSON.stringify(androidLinks)}`);
+    }
+    await page.screenshot({ path: `${SHOTS}/downloads-newer-fixture.png` });
     await page.close();
   }
 
