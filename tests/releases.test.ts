@@ -31,7 +31,7 @@ type AssetOverrides = Partial<Omit<ReleaseAsset, 'url'>> & { url?: string; versi
 
 function asset(over: AssetOverrides = {}): Record<string, unknown> {
   const version = over.version ?? VERSION;
-  const fileName = over.fileName ?? 'AmethystEcos-1.0.1-amd64.deb';
+  const fileName = over.fileName ?? 'Amethyst-Ecos-1.0.1-amd64.deb';
   return {
     platform: over.platform ?? 'linux',
     architecture: over.architecture ?? 'x64',
@@ -107,17 +107,17 @@ describe('shared update manifest', () => {
       manifest({
         version: '2.3.4',
         assets: [
-          asset({ version: '2.3.4', platform: 'android', architecture: 'universal', format: 'apk', fileName: 'AmethystEcos-2.3.4-android.apk' }),
-          asset({ version: '2.3.4', platform: 'linux', architecture: 'x64', format: 'deb', fileName: 'AmethystEcos-2.3.4-amd64.deb' }),
-          asset({ version: '2.3.4', platform: 'linux', architecture: 'x64', format: 'rpm', fileName: 'AmethystEcos-2.3.4-x86_64.rpm' }),
-          asset({ version: '2.3.4', platform: 'windows', architecture: 'x64', format: 'zip', fileName: 'AmethystEcos-2.3.4-win-x64.zip' }),
+          asset({ version: '2.3.4', platform: 'android', architecture: 'universal', format: 'apk', fileName: 'Amethyst-Ecos-2.3.4-android.apk' }),
+          asset({ version: '2.3.4', platform: 'linux', architecture: 'x64', format: 'deb', fileName: 'Amethyst-Ecos-2.3.4-amd64.deb' }),
+          asset({ version: '2.3.4', platform: 'linux', architecture: 'x64', format: 'rpm', fileName: 'Amethyst-Ecos-2.3.4-x86_64.rpm' }),
+          asset({ version: '2.3.4', platform: 'windows', architecture: 'x64', format: 'zip', fileName: 'Amethyst-Ecos-2.3.4-win-x64.zip' }),
         ],
       }),
     );
     const grouped = groupDownloadsByPlatform(parsed);
     expect(grouped.linux.map((a) => [a.format, a.fileName])).toEqual([
-      ['rpm', 'AmethystEcos-2.3.4-x86_64.rpm'],
-      ['deb', 'AmethystEcos-2.3.4-amd64.deb'],
+      ['rpm', 'Amethyst-Ecos-2.3.4-x86_64.rpm'],
+      ['deb', 'Amethyst-Ecos-2.3.4-amd64.deb'],
     ]);
     expect(formatPackageLabel(grouped.linux[0])).toContain('RPM');
     expect(formatPackageLabel(grouped.linux[1])).toContain('DEB');
@@ -134,7 +134,7 @@ describe('shared update manifest', () => {
     const parsed = parseUpdateManifest(
       manifest({
         version: '3.0.0',
-        assets: [asset({ version: '3.0.0', fileName: 'AmethystEcos-3.0.0-amd64.deb' })],
+        assets: [asset({ version: '3.0.0', fileName: 'Amethyst-Ecos-3.0.0-amd64.deb' })],
       }),
     );
     expect(parsed.version).toBe('3.0.0');
@@ -165,22 +165,22 @@ describe('shared update manifest', () => {
 
   it('rejects insecure URLs, non-official URLs and mismatched asset URLs', () => {
     expectInvalid({
-      assets: [asset({ url: `http://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}/AmethystEcos-1.0.1-amd64.deb` })],
+      assets: [asset({ url: `http://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}/Amethyst-Ecos-1.0.1-amd64.deb` })],
     }, /HTTPS/i);
     expectInvalid({
-      assets: [asset({ url: `https://example.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}/AmethystEcos-1.0.1-amd64.deb` })],
+      assets: [asset({ url: `https://example.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${VERSION}/Amethyst-Ecos-1.0.1-amd64.deb` })],
     }, /official GitHub/i);
     expectInvalid({
-      assets: [asset({ url: `https://github.com/SomeoneElse/amethyst-ecos/releases/download/v${VERSION}/AmethystEcos-1.0.1-amd64.deb` })],
+      assets: [asset({ url: `https://github.com/SomeoneElse/amethyst-ecos/releases/download/v${VERSION}/Amethyst-Ecos-1.0.1-amd64.deb` })],
     }, /official release asset/i);
     expectInvalid({
-      assets: [asset({ url: `https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v9.9.9/AmethystEcos-1.0.1-amd64.deb` })],
+      assets: [asset({ url: `https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v9.9.9/Amethyst-Ecos-1.0.1-amd64.deb` })],
     }, /official release asset/i);
     expectInvalid({
       assets: [asset({ url: `${RELEASE_BASE}/DifferentName.deb` })],
     }, /file name/i);
     expectInvalid({
-      assets: [asset({ url: `${RELEASE_BASE}/AmethystEcos-1.0.1-amd64.deb?download=1` })],
+      assets: [asset({ url: `${RELEASE_BASE}/Amethyst-Ecos-1.0.1-amd64.deb?download=1` })],
     }, /query or fragment/i);
     expectInvalid({ assets: [asset({ url: 'not a url' })] }, /invalid download URL/i);
     expectInvalid({ assets: [asset({ fileName: '../evil.deb' })] }, /file name/i);
@@ -258,9 +258,9 @@ describe('manifest helpers', () => {
       platform: 'linux',
       architecture: 'x64',
       format: 'deb',
-      fileName: 'AmethystEcos-1.0.1-amd64.deb',
+      fileName: 'Amethyst-Ecos-1.0.1-amd64.deb',
       sizeBytes: 1000,
-      url: `${RELEASE_BASE}/AmethystEcos-1.0.1-amd64.deb`,
+      url: `${RELEASE_BASE}/Amethyst-Ecos-1.0.1-amd64.deb`,
       sha256: 'a'.repeat(64),
     };
     expect(isDownloadable(base)).toBe(true);

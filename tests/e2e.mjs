@@ -296,8 +296,8 @@ try {
     );
     const linuxOk =
       linuxLinks.length === 2 &&
-      linuxLinks[0].href === 'https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-1.fc45.x86_64.rpm' &&
-      linuxLinks[1].href === 'https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-amd64.deb' &&
+      linuxLinks[0].href === 'https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/Amethyst-Ecos-1.0.1-1.fc45.x86_64.rpm' &&
+      linuxLinks[1].href === 'https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/Amethyst-Ecos-1.0.1-amd64.deb' &&
       /RPM/.test(linuxLinks[0].text) &&
       /DEB/.test(linuxLinks[1].text) &&
       linuxLinks.every((l) => l.target === null && l.download !== null);
@@ -308,7 +308,7 @@ try {
     const winLinks = await page.evaluate(() =>
       Array.from(document.querySelectorAll('#panel-windows a[download]')).map((a) => ({ href: a.getAttribute('href'), target: a.getAttribute('target') })),
     );
-    if (winLinks.length === 1 && /releases\/download\/v1\.0\.1\/AmethystEcos-1\.0\.1-win-x64\.exe$/.test(winLinks[0].href ?? '') && winLinks[0].target === null) {
+    if (winLinks.length === 1 && /releases\/download\/v1\.0\.1\/Amethyst-Ecos-1\.0\.1-win-x64\.exe$/.test(winLinks[0].href ?? '') && winLinks[0].target === null) {
       pass('Windows shows the direct GitHub Release asset URL');
     } else {
       fail(`Windows download button issue: ${JSON.stringify(winLinks)}`);
@@ -318,7 +318,7 @@ try {
     const androidLinks = await page.evaluate(() =>
       Array.from(document.querySelectorAll('#panel-android a[download]')).map((a) => ({ href: a.getAttribute('href'), download: a.getAttribute('download') })),
     );
-    if (androidLinks.length === 1 && androidLinks[0].download === 'AmethystEcos-1.0.1-android.apk' && /releases\/download\/v1\.0\.1\//.test(androidLinks[0].href ?? '')) {
+    if (androidLinks.length === 1 && androidLinks[0].download === 'Amethyst-Ecos-1.0.1-android.apk' && /releases\/download\/v1\.0\.1\//.test(androidLinks[0].href ?? '')) {
       pass('Android shows only the published architecture from the manifest');
     } else {
       fail(`Android download button issue: ${JSON.stringify(androidLinks)}`);

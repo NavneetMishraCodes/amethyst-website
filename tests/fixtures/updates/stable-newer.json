@@ -16,36 +16,36 @@
       "platform": "windows",
       "architecture": "x64",
       "format": "exe",
-      "fileName": "AmethystEcos-1.0.1-win-x64.exe",
+      "fileName": "Amethyst-Ecos-1.0.1-win-x64.exe",
       "sizeBytes": 48234496,
-      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-win-x64.exe",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/Amethyst-Ecos-1.0.1-win-x64.exe",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     {
       "platform": "linux",
       "architecture": "x64",
       "format": "rpm",
-      "fileName": "AmethystEcos-1.0.1-1.fc45.x86_64.rpm",
+      "fileName": "Amethyst-Ecos-1.0.1-1.fc45.x86_64.rpm",
       "sizeBytes": 9358814,
-      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-1.fc45.x86_64.rpm",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/Amethyst-Ecos-1.0.1-1.fc45.x86_64.rpm",
       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     {
       "platform": "linux",
       "architecture": "x64",
       "format": "deb",
-      "fileName": "AmethystEcos-1.0.1-amd64.deb",
+      "fileName": "Amethyst-Ecos-1.0.1-amd64.deb",
       "sizeBytes": 8630208,
-      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-amd64.deb",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/Amethyst-Ecos-1.0.1-amd64.deb",
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     },
     {
       "platform": "android",
       "architecture": "arm64",
       "format": "apk",
-      "fileName": "AmethystEcos-1.0.1-android.apk",
+      "fileName": "Amethyst-Ecos-1.0.1-android.apk",
       "sizeBytes": 58011995,
-      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/AmethystEcos-1.0.1-android.apk",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.1/Amethyst-Ecos-1.0.1-android.apk",
       "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
     }
   ],
