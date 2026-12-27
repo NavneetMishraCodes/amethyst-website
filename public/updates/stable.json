@@ -4,13 +4,53 @@
   "productName": "Amethyst Ecos",
   "channel": "stable",
   "version": "1.0.0",
-  "releaseDate": "2026-12-18",
+  "releaseDate": "2026-12-27",
   "mandatory": false,
   "minimumSupportedVersion": "1.0.0",
   "notes": [
-    "Current baseline release of Amethyst Ecos.",
-    "No newer release has been published yet."
+    "First official release of Amethyst Ecos with automatic updates."
   ],
-  "assets": [],
-  "signature": null
+  "assets": [
+    {
+      "platform": "linux",
+      "architecture": "x64",
+      "format": "rpm",
+      "fileName": "Amethyst-Ecos-1.0.0-1.fc45.x86_64.rpm",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.0/Amethyst-Ecos-1.0.0-1.fc45.x86_64.rpm",
+      "sizeBytes": 9469970,
+      "sha256": "9150689d80b2f1ead9df14fc8a298d7e09ee49b442fd75ed0049f835a51c16e8"
+    },
+    {
+      "platform": "linux",
+      "architecture": "x64",
+      "format": "deb",
+      "fileName": "Amethyst-Ecos-1.0.0-amd64.deb",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.0/Amethyst-Ecos-1.0.0-amd64.deb",
+      "sizeBytes": 8738684,
+      "sha256": "4cfee76508bcaa603a1e867b19e045d97d8d6353a6f83b6beec95287b9002433"
+    },
+    {
+      "platform": "android",
+      "architecture": "universal",
+      "format": "apk",
+      "fileName": "Amethyst-Ecos-1.0.0-android.apk",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.0/Amethyst-Ecos-1.0.0-android.apk",
+      "sizeBytes": 59093667,
+      "sha256": "6e45175ca696b639c3a7dcfd9c92a6edd3a1ddb467e950421e0dad68dde68fbf"
+    },
+    {
+      "platform": "windows",
+      "architecture": "x64",
+      "format": "zip",
+      "fileName": "Amethyst-Ecos-1.0.0-win-x64.zip",
+      "url": "https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v1.0.0/Amethyst-Ecos-1.0.0-win-x64.zip",
+      "sizeBytes": 13368623,
+      "sha256": "b5c44cc0a531672a446b8250975d74bf9356a3d1f89eb5ef1f740c68b0404faf"
+    }
+  ],
+  "signature": {
+    "algorithm": "ed25519",
+    "keyId": "amethyst-ecos-stable-1",
+    "value": "091PnqrS6xdLe8ThzANBkMMvrjUa82iVVH/oSzVWbXZqr1M/l6P+qivSWI+Ks7JoA1cCgzTG+l2DIwapJlN/AQ=="
+  }
 }

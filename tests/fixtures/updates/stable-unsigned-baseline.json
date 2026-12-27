@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "product": "amethyst-ecos",
+  "productName": "Amethyst Ecos",
+  "channel": "stable",
+  "version": "1.0.0",
+  "releaseDate": "2026-12-27",
+  "mandatory": false,
+  "minimumSupportedVersion": "1.0.0",
+  "notes": [
+    "Test fixture only. This file is not served by the website.",
+    "It preserves coverage of the unsigned empty manifest baseline."
+  ],
+  "assets": [],
+  "signature": null
+}

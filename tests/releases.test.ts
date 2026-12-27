@@ -70,12 +70,40 @@ const expectInvalid = (over: Record<string, unknown>, pattern?: RegExp) => {
 };
 
 describe('shared update manifest', () => {
-  it('accepts the published v1.0.0 baseline manifest with no invented assets', () => {
+  it('accepts the published signed release manifest and exposes every asset', () => {
     const text = readFileSync('public/updates/stable.json', 'utf8');
     const parsed = parseUpdateManifestText(text);
-    expect(parsed.version).toBe('1.0.0');
+    expect(parsed.version).toMatch(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
     expect(parsed.product).toBe('amethyst-ecos');
     expect(parsed.channel).toBe('stable');
+    expect(parsed.signature?.algorithm).toBe('ed25519');
+    expect(parsed.signature?.keyId.length).toBeGreaterThan(0);
+    expect(parsed.assets.length).toBeGreaterThan(0);
+
+    const releaseBase = `https://github.com/AtharvSrivastavaCodes/amethyst-ecos/releases/download/v${parsed.version}`;
+    for (const item of parsed.assets) {
+      expect(isDownloadable(item)).toBe(true);
+      expect(item.url.startsWith(`${releaseBase}/`)).toBe(true);
+      expect(item.url.endsWith(`/${encodeURIComponent(item.fileName)}`)).toBe(true);
+      expect(item.sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(item.sizeBytes).not.toBeNull();
+    }
+
+    const grouped = groupDownloadsByPlatform(parsed);
+    const total = grouped.android.length + grouped.windows.length + grouped.linux.length;
+    expect(total).toBe(parsed.assets.length);
+    expect(grouped.linux.map((a) => a.format)).toEqual(['rpm', 'deb']);
+    expect(grouped.linux.every((a) => a.architecture === 'x64')).toBe(true);
+    expect(grouped.windows.map((a) => a.format)).toEqual(['zip']);
+    expect(grouped.windows[0].architecture).toBe('x64');
+    expect(grouped.android.map((a) => a.format)).toEqual(['apk']);
+    expect(grouped.android[0].architecture.length).toBeGreaterThan(0);
+  });
+
+  it('accepts the unsigned empty baseline fixture with no download buttons', () => {
+    const text = readFileSync('tests/fixtures/updates/stable-unsigned-baseline.json', 'utf8');
+    const parsed = parseUpdateManifestText(text);
+    expect(parsed.version).toBe('1.0.0');
     expect(parsed.assets).toEqual([]);
     expect(parsed.signature).toBeNull();
     const grouped = groupDownloadsByPlatform(parsed);
